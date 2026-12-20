@@ -1,0 +1,142 @@
+# Pricing Platform: Case Study
+
+**An internal pricing-automation suite I built as a solo developer for a cross-border e-commerce company. It took a pricing team's manual Excel and SQL work and turned it into one-click workflows.**
+
+> 📌 **About this repository:** this is a *case study*, not the product. The application was built for internal use and runs on confidential company systems and data, so **no source code, data, schemas or screenshots of real data are published here.** The diagrams and code snippets are simplified illustrations I wrote for this page.
+
+| | |
+|---|---|
+| **Role** | Solo developer: discovery, design, backend, frontend, data, deployment, support |
+| **Timeline** | [MONTH YEAR] – [MONTH YEAR] |
+| **Users** | [N] people across [N] internal teams |
+| **Stack** | Python · Flask · React 18 · SQL Server · Snowflake · pandas · xlsxwriter / openpyxl · Server-Sent Events |
+
+---
+
+## The Problem
+
+The pricing team manages shipping rates for many merchants across many carriers, countries and weight tiers. Before this tool, almost every pricing task was done by hand:
+
+- **Rate cards were built manually in Excel.** Each merchant workbook meant copying shipping-method data, converting weight units, applying currency formats and filtering countries by hand. It was slow, repetitive and easy to get wrong.
+- **Carrier comparisons were done by eye.** Finding the cheapest carrier for each route and weight meant cross-referencing several rate sheets, some with gaps.
+- **Cost analysis needed a data person.** Markup and savings analysis meant writing custom data-warehouse queries, exporting the results and rebuilding the analysis in Excel for each merchant and time period.
+- **Configuration history was opaque.** Shipping configurations are copied between templates and across environments. Finding where one *originally* came from meant following the chain manually.
+- **Nothing scaled.** Every task was per-merchant, so a 20-merchant request meant doing the same work 20 times.
+
+## The Solution
+
+A local single-page web app that brings these workflows into one interface. Each module replaces a manual process:
+
+| Area | Module | Replaces |
+|---|---|---|
+| **Generate** | **Rate Card Generator**: formatted Excel workbooks with correct weight units, currency formatting and country/weight filtering | Hand-built Excel rate cards |
+| | **Carrier Comparison Cards**: color-coded workbooks showing the cheapest carrier per route and weight | Manual cross-carrier comparison |
+| **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | Ad-hoc warehouse queries plus Excel modeling |
+| | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | Writing SQL to answer "what happened with these orders?" |
+| **Trace & Manage** | **Configuration Lineage Tracing**: resolves the full copy chain of a shipping configuration across environments back to its source | Manual multi-database lookups |
+| | **Bulk Rate Management**: bulk markup and surcharge uploads | Editing configurations one at a time |
+| | **Merchant Lists**: management screens for special-handling merchant lists | Shared spreadsheets |
+| **Scale** | **Bulk Operations**: runs any of the above for many merchants at once, with live progress | Repeating each task N times |
+
+### Architecture
+
+```mermaid
+flowchart LR
+    U[User's browser<br/>React 18 SPA] -- REST + SSE --> F[Flask API<br/>localhost]
+    F -- live configuration --> SQL[(Operational DB<br/>SQL Server)]
+    F -- historical shipments --> SF[(Data warehouse<br/>Snowflake)]
+    F -- pandas --> X[Excel engine<br/>xlsxwriter / openpyxl]
+    X -- .xlsx download --> U
+    L[One-click launcher] -. installs deps, starts server,<br/>opens browser .-> F
+    OD[Shared cloud folder] -. distributes build .-> L
+```
+
+---
+
+## Impact
+
+<!-- ✏️ Fill in honest estimates. Rough numbers are much stronger than none. -->
+
+- **Rate cards:** about **[X min/hours] → [Y seconds]** per merchant workbook
+- **Cost analysis:** **[X hours] → [Y minutes]**, and it no longer needs someone who writes SQL
+- **Bulk requests:** **[N] merchants** processed in one run, compared with [N] separate manual jobs
+- **Adoption:** used by **[N] people** across **[N] teams**
+- **Quality:** removed a class of manual errors (wrong weight units, currency formatting, missed countries)
+
+---
+
+## Technical Highlights
+
+### 1. Carrier comparison algorithm
+**Challenge:** Carriers publish rates at different weight tiers, so a direct cell-by-cell comparison has gaps, and a gap must not count as "free."
+**Approach:** Line each carrier's rates up on a shared route × weight grid. **Backward-fill** missing tiers from the next defined tier, then take a group-wise **minimum** across carriers to find the cheapest per cell, and record *which* carrier won. The Excel layer then colors each cell by the winning carrier, so the workbook can be read at a glance.
+
+```python
+# Simplified illustration (not production code)
+grid = rates.pivot_table(index=["carrier", "route"], columns="weight", values="rate")
+grid = grid.bfill(axis=1)                       # fill gaps from the next weight tier
+long = grid.stack().rename("rate").reset_index()
+best = long.loc[long.groupby(["route", "weight"])["rate"].idxmin()]
+# best = cheapest rate + winning carrier per cell -> drives cell colors
+```
+
+### 2. A multi-stage CTE pipeline for cost analysis
+**Challenge:** Cost analysis needs revenue, carrier cost, invoiced cost and duty/tax fees for the same parcels. Each comes from a different slice of the same large shipment tables.
+**Approach:** One warehouse query built as a **10-stage pipeline of CTEs**, where each stage has a single job:
+
+```mermaid
+flowchart LR
+    A[Parameters] --> B[Active routes] --> C[Revenue parcels] --> D[Cost base scan]
+    D --> E[Invoiced subset]
+    D --> F[Duty/tax fees]
+    E --> G[Method details]
+    F --> G
+    G --> H[Raw dataset] --> I[Pivot] --> J[Final output]
+```
+
+The key decision was **one base scan, several views of it**. The base stage reads the rows once. One downstream stage filters to invoiced parcels for cost, and another reads the full set for duty/tax fees, which the invoice filter would otherwise drop. This keeps the logic auditable stage by stage and avoids repeated full-table scans.
+
+### 3. Reconciling two incomplete sources of truth
+**Challenge:** A key shipping-method classification had no single reliable source. The operational database was more accurate but depended on free-text descriptions. The warehouse had a structured flag that covered older records the description check missed.
+**Approach:** Use the operational check as the primary source and the warehouse flag as the fallback. **Neither source is complete on its own**, and I found that by checking both against real cases instead of trusting the schema.
+
+### 4. Real-time progress for long bulk jobs
+Bulk operations can run for minutes across many merchants. Instead of a frozen spinner, the Flask backend streams per-merchant progress to the React UI over **Server-Sent Events**, so users can see what is processing, what succeeded and what failed while the job runs. SSE fit better than WebSockets here: the traffic only goes one way, it runs over plain HTTP and it needs no extra infrastructure.
+
+### 5. Distribution without a server: a cloud-sync-friendly build
+**Constraint:** No internal hosting was available. The app had to reach non-technical users' machines through a shared, synced cloud folder.
+**Problem:** Sync clients try to sync everything, and a React project has around 200 MB of `node_modules` plus content-hashed bundle names that change on every build, so each build would cause sync churn and conflicts.
+**Approach:** React builds in a **temp directory outside the synced folder**. Then a `postbuild` script **renames hashed bundles to stable file names** and copies only the output across. A release now syncs **3 small files**.
+
+### 6. Zero-config launcher for non-developers
+Users double-click one file. The launcher **finds Python, installs any missing packages, starts the server, polls a health endpoint until it is ready, and opens the browser**. First-time setup and everyday use are the same step, which matters a lot when the users are analysts and not engineers.
+
+### 7. Small details
+- **Non-ASCII in HTTP headers:** custom response metadata containing accented characters crashed the UI, because HTTP headers are effectively ASCII/Latin-1. I added an ASCII-safe encoding layer for all custom headers.
+- **Theming:** 5 dark/light themes built on CSS custom properties, so adding a theme is a variables block and needs no component changes.
+- **And one for fun:** a hidden mini-game easter egg for users who find it. 🟡
+
+---
+
+## My Role
+
+I was the **only developer** on this project, end to end:
+
+- **Discovery:** worked with the pricing team to map their manual workflows and pick the highest-value ones to automate first
+- **Design:** UX for non-technical users, module structure and data-source strategy
+- **Backend & data:** Flask API, operational and warehouse queries, pandas transformations, Excel generation
+- **Frontend:** React 18 SPA, interactive data explorer, streaming progress UI, theming
+- **Delivery & support:** build pipeline, launcher, rollout, user feedback and ongoing iteration
+
+## What I'd Do Next / Lessons Learned
+
+<!-- ✏️ Keep the points that are true for you. -->
+
+- **Hosted deployment:** moving from a synced folder plus a local launcher to an internal hosted service would remove per-machine setup and centralize updates and logging.
+- **Automated tests around the money logic:** carrier comparison and markup calculations are the highest-risk code and the best candidates for regression tests against known-good outputs.
+- **Query layer:** moving the long CTE pipeline into a versioned, tested query module (or dbt models) would make changes safer.
+- **Lesson:** the hardest problems were about **data truth**, not code. Which source is authoritative? Why do two systems disagree? Solving those problems is what made the tool trustworthy.
+
+---
+
+*Questions about this project are welcome. I'm happy to go deeper in an interview.*
