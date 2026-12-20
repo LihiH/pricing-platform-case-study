@@ -7,8 +7,9 @@
 | | |
 |---|---|
 | **Role** | Solo developer: discovery, design, backend, frontend, data, deployment, support |
-| **Timeline** | [MONTH YEAR] – [MONTH YEAR] |
-| **Users** | [N] people across [N] internal teams |
+| **Timeline** | July 2026 – December 2026 |
+| **Users** | 8 people, including managers, across 2 teams |
+| **Headline result** | Annual carrier rate card process cut from **~3 weeks to ~3 days**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~75 hours a month** |
 | **Stack** | Python · Flask · React 18 · SQL Server · Snowflake · pandas · xlsxwriter / openpyxl · Server-Sent Events |
 
 ---
@@ -31,6 +32,7 @@ A local single-page web app that brings these workflows into one interface. Each
 |---|---|---|
 | **Generate** | **Rate Card Generator**: formatted Excel workbooks with correct weight units, currency formatting and country/weight filtering | Hand-built Excel rate cards |
 | | **Carrier Comparison Cards**: color-coded workbooks showing the cheapest carrier per route and weight | Manual cross-carrier comparison |
+| | **Carrier Rate Card Generator**: a standalone tool for the annual carrier rate refresh | A weeks-long manual year-end process |
 | **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | Ad-hoc warehouse queries plus Excel modeling |
 | | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | Writing SQL to answer "what happened with these orders?" |
 | **Trace & Manage** | **Configuration Lineage Tracing**: resolves the full copy chain of a shipping configuration across environments back to its source | Manual multi-database lookups |
@@ -55,13 +57,22 @@ flowchart LR
 
 ## Impact
 
-<!-- ✏️ Fill in honest estimates. Rough numbers are much stronger than none. -->
+| Workflow | Before | After |
+|---|---|---|
+| Merchant rate card (simple) | ~10 min | ~1 min |
+| Merchant rate card (complex) | ~60 min | ~3 min |
+| Merchant cost analysis | ~60 min | ~5 min |
+| Single carrier rate card | ~4 hours | ~5 min |
+| Annual carrier rate card process | **~3 weeks** | **~3 days** |
 
-- **Rate cards:** about **[X min/hours] → [Y seconds]** per merchant workbook
-- **Cost analysis:** **[X hours] → [Y minutes]**, and it no longer needs someone who writes SQL
-- **Bulk requests:** **[N] merchants** processed in one run, compared with [N] separate manual jobs
-- **Adoption:** used by **[N] people** across **[N] teams**
-- **Quality:** removed a class of manual errors (wrong weight units, currency formatting, missed countries)
+- **Usage:** about **70 cost analyses a month** and **30 rate cards a week**. The team also uses it constantly for day-to-day lookups of merchants, configurations, rates and routes.
+- **Time saved:** cost analysis alone saves an estimated **~75 hours a month** (~55 minutes × ~70 runs).
+- **Scale:** bulk runs usually cover **5 merchants** at once and have handled **20+**, where each would otherwise be a separate manual job.
+- **Adoption:** **8 users across 2 teams**, including managers.
+- **Quality:**
+  - **Missing prices are flagged before anything reaches a customer.** If a customer-facing rate card has gaps (for example, one built for a single shipping method instead of the full set), the tool warns the user to fix them before sending.
+  - **Multi-hub merchants are priced correctly.** For merchants that ship from several hubs, the tool optimizes rates per shipping origin, instead of applying one origin's rates to every route.
+  - **Manual formatting errors are gone,** such as wrong weight units, broken currency formats and missed countries.
 
 ---
 
