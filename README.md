@@ -20,7 +20,7 @@ The pricing team manages shipping rates for many merchants across many carriers,
 
 - **Rate cards always needed manual work.** The company portal could export rate cards, but the output always needed manual adjustments. Anything non-standard meant pulling data from the database by hand and rebuilding it in Excel: weight units, currency formats, country filters. It was slow, repetitive and easy to get wrong.
 - **Carrier comparisons were done by eye.** Finding the cheapest carrier for each route and weight meant cross-referencing several rate sheets, some with gaps.
-- **Cost analysis was slow and rigid.** A BI dashboard and an older Python script existed, but answering a specific markup or savings question took much longer. The script also offered few configuration options: no way to change the time period, weight source or surcharges.
+- **Cost analysis was slow and rigid.** A BI dashboard and an earlier standalone script existed, but answering a specific markup or savings question took much longer. The script also offered few configuration options: no way to change the time period, weight source or surcharges.
 - **Configuration history was opaque.** Shipping configurations are copied between templates and across environments. Finding where one *originally* came from meant following the chain manually.
 - **Nothing scaled.** Every task was per-merchant, so a 20-merchant request meant doing the same work 20 times.
 
@@ -34,11 +34,17 @@ A local single-page web app that brings these workflows into one interface. Each
 | | **Carrier Comparison Cards**: color-coded workbooks showing the cheapest carrier per route and weight | Manual cross-carrier comparison |
 | | **Carrier Rate Card Generator**: a standalone tool for the annual carrier price increase | A weeks-long manual year-end process |
 | **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | A slow BI workflow and a limited, hard-to-configure script |
-| | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | Slow, manual lookups of order-level cost and revenue data |
+| | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | BI dashboards and scripts, followed by manual adjustments and calculations |
 | **Trace & Manage** | **Configuration Lineage Tracing**: resolves the full copy chain of a shipping configuration across environments back to its source | Manual multi-database lookups |
 | | **Surcharge Upload Builder**: builds rate upload files that apply a predefined surcharge (markup, pickup, elevated risk and similar) per parcel or per kg, as a fixed amount or a multiplier, to all routes or only selected ones | Building each upload file by hand |
 | | **Merchant Lists**: management screens for special-handling merchant lists | Shared spreadsheets |
 | **Scale** | **Bulk Operations**: runs any of the above for many merchants at once, with live progress | Repeating each task N times |
+
+### From scattered scripts to one platform
+
+The platform didn't start from zero. Over time I had written **standalone Python scripts** for individual pricing tasks, such as generating surcharge upload files. Each script worked, but they were scattered and had to be run by hand. Each also had its own inputs and very few configuration options.
+
+Pricing Platform **brought those scripts together into one product**. It gave them shared data access to the operational database and the warehouse, a UI that non-developers can use, many more configuration options, and a bulk mode that runs any task across many merchants. New capabilities such as configuration tracing, the order explorer and live bulk progress were built on the same foundation.
 
 ### Architecture
 
@@ -133,6 +139,7 @@ Users double-click one file. The launcher **finds Python, installs any missing p
 
 I was the **only developer** on this project, end to end:
 
+- **Evolution:** started with standalone Python scripts for individual tasks, then designed and built the platform that replaced them
 - **Discovery:** worked with the pricing team to map their manual workflows and pick the highest-value ones to automate first
 - **Design:** UX for non-technical users, module structure and data-source strategy
 - **Backend & data:** Flask API, operational and warehouse queries, pandas transformations, Excel generation
