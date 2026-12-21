@@ -9,7 +9,7 @@
 | **Role** | Solo developer: discovery, design, backend, frontend, data, deployment, support |
 | **Timeline** | July 2026 – December 2026 |
 | **Users** | 8 people, including managers, across 2 teams |
-| **Headline result** | Annual carrier rate card process cut from **~3 weeks to ~3 days**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~75 hours a month** |
+| **Headline result** | Annual carrier price increase process cut from **~3 weeks to ~3 days**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~75 hours a month** |
 | **Stack** | Python · Flask · React 18 · SQL Server · Snowflake · pandas · xlsxwriter / openpyxl · Server-Sent Events |
 
 ---
@@ -18,9 +18,9 @@
 
 The pricing team manages shipping rates for many merchants across many carriers, countries and weight tiers. Before this tool, almost every pricing task was done by hand:
 
-- **Rate cards were built manually in Excel.** Each merchant workbook meant copying shipping-method data, converting weight units, applying currency formats and filtering countries by hand. It was slow, repetitive and easy to get wrong.
+- **Rate cards always needed manual work.** The company portal could export rate cards, but the output always needed manual adjustments. Anything non-standard meant pulling data from the database by hand and rebuilding it in Excel: weight units, currency formats, country filters. It was slow, repetitive and easy to get wrong.
 - **Carrier comparisons were done by eye.** Finding the cheapest carrier for each route and weight meant cross-referencing several rate sheets, some with gaps.
-- **Cost analysis needed a data person.** Markup and savings analysis meant writing custom data-warehouse queries, exporting the results and rebuilding the analysis in Excel for each merchant and time period.
+- **Cost analysis was slow and rigid.** A BI dashboard and an older Python script existed, but answering a specific markup or savings question took much longer. The script also offered few configuration options: no way to change the time period, weight source or surcharges.
 - **Configuration history was opaque.** Shipping configurations are copied between templates and across environments. Finding where one *originally* came from meant following the chain manually.
 - **Nothing scaled.** Every task was per-merchant, so a 20-merchant request meant doing the same work 20 times.
 
@@ -30,13 +30,13 @@ A local single-page web app that brings these workflows into one interface. Each
 
 | Area | Module | Replaces |
 |---|---|---|
-| **Generate** | **Rate Card Generator**: formatted Excel workbooks with correct weight units, currency formatting and country/weight filtering | Hand-built Excel rate cards |
+| **Generate** | **Rate Card Generator**: formatted Excel workbooks with correct weight units, currency formatting and country/weight filtering | Manual adjustments to portal exports, and database pulls plus Excel for anything custom |
 | | **Carrier Comparison Cards**: color-coded workbooks showing the cheapest carrier per route and weight | Manual cross-carrier comparison |
-| | **Carrier Rate Card Generator**: a standalone tool for the annual carrier rate refresh | A weeks-long manual year-end process |
-| **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | Ad-hoc warehouse queries plus Excel modeling |
-| | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | Writing SQL to answer "what happened with these orders?" |
+| | **Carrier Rate Card Generator**: a standalone tool for the annual carrier price increase | A weeks-long manual year-end process |
+| **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | A slow BI workflow and a limited, hard-to-configure script |
+| | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | Slow, manual lookups of order-level cost and revenue data |
 | **Trace & Manage** | **Configuration Lineage Tracing**: resolves the full copy chain of a shipping configuration across environments back to its source | Manual multi-database lookups |
-| | **Bulk Rate Management**: bulk markup and surcharge uploads | Editing configurations one at a time |
+| | **Surcharge Upload Builder**: builds rate upload files that apply a predefined surcharge (markup, pickup, elevated risk and similar) per parcel or per kg, as a fixed amount or a multiplier, to all routes or only selected ones | Building each upload file by hand |
 | | **Merchant Lists**: management screens for special-handling merchant lists | Shared spreadsheets |
 | **Scale** | **Bulk Operations**: runs any of the above for many merchants at once, with live progress | Repeating each task N times |
 
@@ -63,7 +63,7 @@ flowchart LR
 | Merchant rate card (complex) | ~60 min | ~3 min |
 | Merchant cost analysis | ~60 min | ~5 min |
 | Single carrier rate card | ~4 hours | ~5 min |
-| Annual carrier rate card process | **~3 weeks** | **~3 days** |
+| Annual carrier price increase | **~3 weeks** | **~3 days** |
 
 - **Usage:** about **70 cost analyses a month** and **30 rate cards a week**. The team also uses it constantly for day-to-day lookups of merchants, configurations, rates and routes.
 - **Time saved:** cost analysis alone saves an estimated **~75 hours a month** (~55 minutes × ~70 runs).
