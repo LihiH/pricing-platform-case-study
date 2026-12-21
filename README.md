@@ -36,7 +36,7 @@ A local single-page web app that brings these workflows into one interface. Each
 | **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | A slow BI workflow and a limited, hard-to-configure script |
 | | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | BI dashboards and scripts, followed by manual adjustments and calculations |
 | **Trace & Manage** | **Configuration Lineage Tracing**: resolves the full copy chain of a shipping configuration across environments back to its source | Manual multi-database lookups |
-| | **Surcharge Upload Builder**: builds rate upload files that apply a predefined surcharge (markup, pickup, elevated risk and similar) per parcel or per kg, as a fixed amount or a multiplier, to all routes or only selected ones | Building each upload file by hand |
+| | **Surcharge Upload Builder**: builds rate upload files that apply a predefined surcharge per parcel or per kg, as a fixed amount or a multiplier, to all routes or only selected ones | Building each upload file by hand |
 | | **Merchant Lists**: management screens for special-handling merchant lists | Shared spreadsheets |
 | **Scale** | **Bulk Operations**: runs any of the above for many merchants at once, with live progress | Repeating each task N times |
 
