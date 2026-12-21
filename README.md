@@ -9,7 +9,7 @@
 | **Role** | Solo developer: discovery, design, backend, frontend, data, deployment, support |
 | **Timeline** | July 2026 – December 2026 |
 | **Users** | 8 people, including managers, across 2 teams |
-| **Headline result** | Annual carrier price increase process cut from **~3 weeks to ~3 days**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~75 hours a month** |
+| **Headline result** | Merchant rate cards cut from **~60 to ~3 minutes**, about **30 generated every week**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~75 hours a month**. The annual carrier price increase went from **~3 weeks to ~3 days** |
 | **Stack** | Python · Flask · React 18 · SQL Server · Snowflake · pandas · xlsxwriter / openpyxl · Server-Sent Events |
 
 ---
