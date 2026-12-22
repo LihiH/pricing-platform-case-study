@@ -12,6 +12,10 @@
 | **Headline result** | Complex merchant rate cards cut from **~60 to ~3 minutes** and simple ones from **~10 to ~1**, with about **30 generated every week**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~65 hours a month**. The annual carrier price increase went from **~3 weeks to ~3 days** |
 | **Stack** | Python · Flask · React 18 · SQL Server · Snowflake · pandas · xlsxwriter / openpyxl · Server-Sent Events |
 
+
+https://github.com/user-attachments/assets/2fbc021c-9c22-41e2-8471-d76bee89d3c4
+
+
 ---
 
 ## The Problem
