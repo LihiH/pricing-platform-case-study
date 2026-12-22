@@ -1,6 +1,10 @@
 # Pricing Platform: Case Study
 
-**An internal pricing-automation suite I built as a solo developer for a cross-border e-commerce company. It took a pricing team's manual Excel and SQL work and turned it into one-click workflows.**
+**An internal web app that automates how a cross-border e-commerce company builds shipping price lists for its customers. Work that was done by hand in Excel and SQL now takes minutes, with far fewer mistakes.**
+
+The company provides international shipping to online retailers, and each retailer gets its own price list. Building these by hand was slow, and a pricing mistake could cost the company or its customers money.
+
+*On this page, a "merchant" is an online retailer (the company's customer), and a "rate card" is its shipping price list.*
 
 > 📌 **About this repository:** this is a *case study*, not the product. The application was built for internal use and runs on confidential company systems and data, so **no source code, schemas or confidential data are published here.** The video was recorded with a test merchant, and confidential values are hidden. The diagrams and code snippets are simplified illustrations I wrote for this page.
 
@@ -83,6 +87,7 @@ flowchart LR
 - **Scale:** bulk runs usually cover **5 merchants** at once and have handled **20+**, where each would otherwise be a separate manual job.
 - **Adoption:** **8 users across 2 teams**, including managers.
 - **Quality:**
+  - **Far fewer pricing mistakes.** Calculations and checks that were done by hand are now built into the tool.
   - **Missing prices are flagged before anything reaches a customer.** If a customer-facing rate card has gaps (for example, one built for a single shipping method instead of the full set), the tool warns the user to fix them before sending.
   - **Multi-hub merchants are priced correctly.** For merchants that ship from several hubs, the tool optimizes rates per shipping origin, instead of applying one origin's rates to every route.
   - **Manual formatting errors are gone,** such as wrong weight units, broken currency formats and missed countries.
