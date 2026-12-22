@@ -2,7 +2,7 @@
 
 **An internal pricing-automation suite I built as a solo developer for a cross-border e-commerce company. It took a pricing team's manual Excel and SQL work and turned it into one-click workflows.**
 
-> 📌 **About this repository:** this is a *case study*, not the product. The application was built for internal use and runs on confidential company systems and data, so **no source code, data, schemas or screenshots of real data are published here.** The diagrams and code snippets are simplified illustrations I wrote for this page.
+> 📌 **About this repository:** this is a *case study*, not the product. The application was built for internal use and runs on confidential company systems and data, so **no source code, schemas or confidential data are published here.** The video was recorded with a test merchant, and confidential values are hidden. The diagrams and code snippets are simplified illustrations I wrote for this page.
 
 | | |
 |---|---|
