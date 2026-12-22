@@ -9,7 +9,7 @@
 | **Role** | Solo developer: discovery, design, backend, frontend, data, deployment, support |
 | **Timeline** | July 2026 – December 2026 |
 | **Users** | 8 people, including managers, across 2 teams |
-| **Headline result** | Merchant rate cards cut from **~60 to ~3 minutes**, about **30 generated every week**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~75 hours a month**. The annual carrier price increase went from **~3 weeks to ~3 days** |
+| **Headline result** | Complex merchant rate cards cut from **~60 to ~3 minutes** and simple ones from **~10 to ~1**, with about **30 generated every week**. Cost analysis cut from **~60 to ~5 minutes**, which saves an estimated **~65 hours a month**. The annual carrier price increase went from **~3 weeks to ~3 days** |
 | **Stack** | Python · Flask · React 18 · SQL Server · Snowflake · pandas · xlsxwriter / openpyxl · Server-Sent Events |
 
 ---
@@ -34,10 +34,12 @@ A local single-page web app that brings these workflows into one interface. Each
 | | **Carrier Comparison Cards**: color-coded workbooks showing the cheapest carrier per route and weight | Manual cross-carrier comparison |
 | | **Carrier Rate Card Generator**: a standalone tool for the annual carrier price increase | A weeks-long manual year-end process |
 | **Analyze** | **Merchant Cost Analysis**: markup or savings analysis with a configurable time period, weight source and surcharges | A slow BI workflow and a limited, hard-to-configure script |
-| | **Order Explorer**: interactive table explorer with column selection, filtering, sorting and pagination over warehouse data | BI dashboards and scripts, followed by manual adjustments and calculations |
+| | **Order Explorer**: order investigation in an interactive table, with column selection, filtering, sorting and pagination over warehouse data | BI dashboards and scripts, followed by manual adjustments and calculations |
 | **Trace & Manage** | **Configuration Lineage Tracing**: resolves the full copy chain of a shipping configuration across environments back to its source | Manual multi-database lookups |
-| | **Surcharge Upload Builder**: builds rate upload files that apply a predefined surcharge per parcel or per kg, as a fixed amount or a multiplier, to all routes or only selected ones | Building each upload file by hand |
-| | **Merchant Lists**: management screens for special-handling merchant lists | Shared spreadsheets |
+| | **Merchant Management**: screens for managing special-handling merchant lists | Shared spreadsheets |
+| **Shipping Method Operations** | **Upload File Builder**: builds rate upload files that adjust existing rates, such as adding a surcharge. The adjustment can be per parcel or per kg, a percentage or a fixed amount, for all routes or only selected ones, depending on the business case | Building each upload file by hand |
+| | **Rate Comparison**: compares two shipping methods, or a merchant's full rate card against a proposition rate card, including between two environments | Manual rate comparison |
+| | **Rate Viewer**: shows the rates of any shipping method, with a quick environment switch and filters | Manual rate lookups |
 | **Scale** | **Bulk Operations**: runs any of the above for many merchants at once, with live progress | Repeating each task N times |
 
 ### From scattered scripts to one platform
@@ -72,7 +74,7 @@ flowchart LR
 | Annual carrier price increase | **~3 weeks** | **~3 days** |
 
 - **Usage:** about **70 cost analyses a month** and **30 rate cards a week**. The team also uses it constantly for day-to-day lookups of merchants, configurations, rates and routes.
-- **Time saved:** cost analysis alone saves an estimated **~75 hours a month** (~55 minutes × ~70 runs).
+- **Time saved:** cost analysis alone saves an estimated **~65 hours a month** (~55 minutes × ~70 runs).
 - **Scale:** bulk runs usually cover **5 merchants** at once and have handled **20+**, where each would otherwise be a separate manual job.
 - **Adoption:** **8 users across 2 teams**, including managers.
 - **Quality:**
